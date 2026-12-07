@@ -67,7 +67,7 @@ git clone -b <branch> https://github.com/amitt07-pip/usdtmarketin /root/usdtmark
 cd /root/usdtmarketin
 pip install -r requirements.txt
 cp .env.example .env && nano .env
-python3 login_userbot.py        # one-time userbot login (phone + code)
+python3 login_userbot.py        # one-time userbot login: scan QR (Settings -> Devices -> Link Desktop Device); --phone for OTP
 cp usdtmarketin.service /etc/systemd/system/
 systemctl daemon-reload && systemctl enable --now usdtmarketin
 journalctl -u usdtmarketin -f

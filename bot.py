@@ -203,7 +203,7 @@ async def add_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     form = parse_form(form_msg.text or form_msg.caption)
     if not form:
         await msg.reply_text(
-            "That message is not a valid deal form. Seller, Buyer, Amount, Rate and Crypto Chain are required."
+            "That message is not a valid deal form. Seller, Buyer and Amount are required."
         )
         return
 

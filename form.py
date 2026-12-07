@@ -66,17 +66,15 @@ def parse_form(text: Optional[str]) -> Optional[DealForm]:
     seller = _USERNAME_RE.search(values.get("seller", ""))
     buyer = _USERNAME_RE.search(values.get("buyer", ""))
     amount = parse_number(values.get("amount", ""))
-    rate = parse_number(values.get("rate", ""))
-    chain = values.get("chain", "").strip()
-    if not (seller and buyer and amount and rate and chain):
+    if not (seller and buyer and amount):
         return None
     return DealForm(
         seller=seller.group(1),
         buyer=buyer.group(1),
         amount=amount,
-        rate=values["rate"],
+        rate=values.get("rate", ""),
         time=values.get("time", ""),
-        chain=chain,
+        chain=values.get("chain", "").strip(),
         terms=values.get("terms", ""),
     )
 

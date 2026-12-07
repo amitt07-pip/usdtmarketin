@@ -15,7 +15,7 @@ Telegram escrow transaction manager bot (python-telegram-bot 22.8 + Telethon use
 
    Mention terms [ if any, don't cry later] : ...
    ```
-   Labels are case-insensitive; Seller, Buyer, Amount, Rate and Chain are required.
+   Labels are case-insensitive; Seller, Buyer and Amount are required; Rate, Time, Chain and Terms are optional.
 2. An admin (`ADMIN_IDS`) replies to the form with `/add <received amount>`.
    The bot replies to the form with the deal card (`DL-MRKTIN<number>`, fixed `DEAL_FEE`).
    Non-admins get no response.

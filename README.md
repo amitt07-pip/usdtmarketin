@@ -39,13 +39,13 @@ Total Escrows / Ranking / Total Worth / Average Time / Max Escrow Amount / Compl
 (a pasted /stats message works) and saves them as that user's base stats. Later completed deals add on top
 (ranking stays the cloned value).
 
-Groups: `ESCROW_GROUP_IDS` (default `-1002905230936,-1004331931828`) run the deal flows (`/add`, `/release`,
-`/refund`, `/close` only work there); `CHAT_GROUP_ID` (default `-1003916239874`) is the chat group, whose member
+Groups: `ESCROW_GROUP_IDS` (default `-1006065639596,-1005877794997`) run the deal flows (`/add`, `/release`,
+`/refund`, `/close` only work there); `CHAT_GROUP_ID` (default `-1005927244339`) is the chat group, whose member
 count is used for new users' ranking. `/stats` works only in the chat group (ranking is among the chat group's members); `/verify` and `/clonestats` work in all of
 these and in DMs; every other group is ignored.
 
 Join log: when someone joins `CHAT_GROUP_ID`, the bot posts "~ @user (id) has been added by @adder (id) in the
-**UsdtMarketin** Group ‼️" to `JOIN_LOG_CHANNEL_ID` (default `-1004433511813`); when they leave, that post is struck
+**UsdtMarketin** Group ‼️" to `JOIN_LOG_CHANNEL_ID` (default `-1004422716732`); when they leave, that post is struck
 through. The bot must be admin in the chat group (to receive member updates) and admin in the channel (to post/edit).
 
 ## Escrower addresses

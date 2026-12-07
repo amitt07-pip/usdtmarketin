@@ -48,6 +48,11 @@ Join log: when someone joins `CHAT_GROUP_ID`, the bot posts "~ @user (id) has be
 **UsdtMarketin** Group ‼️" to `JOIN_LOG_CHANNEL_ID` (default `-1004422716732`); when they leave, that post is struck
 through. The bot must be admin in the chat group (to receive member updates) and admin in the channel (to post/edit).
 
+Secondary chat group: `SECONDARY_CHAT_GROUP_ID` (default `-1005994771368`) is watched by the userbot (not the bot):
+on each join/add the bot posts the same notice to `JOIN_LOG_CHANNEL_ID` with the group's current title
+auto-detected, and strikes it through on leave/kick. The userbot account must be a member of that group
+(admin is best, so hidden join messages still arrive); the bot doesn't need to be in it.
+
 ## Escrower addresses
 
 - `/setupaddy` (escrowers, bot DM only): pick token (USDT) → network (BSC/BEP20, Polygon, ETH/ERC20, TRX/TRC20)

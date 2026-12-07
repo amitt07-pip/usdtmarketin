@@ -66,6 +66,16 @@ _conn.executescript(
         text TEXT NOT NULL,
         created_at INTEGER
     );
+
+    CREATE TABLE IF NOT EXISTS group_join_notices (
+        chat_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        channel_id INTEGER NOT NULL,
+        msg_id INTEGER NOT NULL,
+        text TEXT NOT NULL,
+        created_at INTEGER,
+        PRIMARY KEY (chat_id, user_id)
+    );
     """
 )
 _deal_cols = {r["name"] for r in _conn.execute("PRAGMA table_info(deals)")}
@@ -238,5 +248,30 @@ def pop_join_notice(user_id: int) -> Optional[sqlite3.Row]:
     row = _conn.execute("SELECT * FROM join_notices WHERE user_id = ?", (user_id,)).fetchone()
     if row:
         _conn.execute("DELETE FROM join_notices WHERE user_id = ?", (user_id,))
+        _conn.commit()
+    return row
+
+
+def has_group_join_notice(chat_id: int, user_id: int) -> bool:
+    return _conn.execute(
+        "SELECT 1 FROM group_join_notices WHERE chat_id = ? AND user_id = ?", (chat_id, user_id)
+    ).fetchone() is not None
+
+
+def save_group_join_notice(chat_id: int, user_id: int, channel_id: int, msg_id: int, text: str) -> None:
+    _conn.execute(
+        "INSERT OR REPLACE INTO group_join_notices (chat_id, user_id, channel_id, msg_id, text, created_at)"
+        " VALUES (?, ?, ?, ?, ?, ?)",
+        (chat_id, user_id, channel_id, msg_id, text, int(time.time())),
+    )
+    _conn.commit()
+
+
+def pop_group_join_notice(chat_id: int, user_id: int) -> Optional[sqlite3.Row]:
+    row = _conn.execute(
+        "SELECT * FROM group_join_notices WHERE chat_id = ? AND user_id = ?", (chat_id, user_id)
+    ).fetchone()
+    if row:
+        _conn.execute("DELETE FROM group_join_notices WHERE chat_id = ? AND user_id = ?", (chat_id, user_id))
         _conn.commit()
     return row

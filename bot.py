@@ -15,7 +15,10 @@ from telegram.ext import (
 import addresses
 import db
 import userbot
-from config import ADMIN_IDS, BOT_TOKEN, ALLOWED_GROUP_IDS, CHAT_GROUP_ID, DEAL_FEE, ESCROW_GROUP_IDS, JOIN_LOG_CHANNEL_ID
+from config import (
+    ADMIN_IDS, BOT_TOKEN, ALLOWED_GROUP_IDS, CHAT_GROUP_ID, DEAL_FEE, ESCROW_GROUP_IDS, JOIN_LOG_CHANNEL_ID,
+    SECONDARY_CHAT_GROUP_ID,
+)
 from form import DealForm, fmt_amount, parse_form, parse_number, parse_stats
 
 logging.basicConfig(format="%(asctime)s %(name)s %(levelname)s %(message)s", level=logging.INFO)
@@ -135,6 +138,46 @@ async def chat_member_update(update: Update, context: ContextTypes.DEFAULT_TYPE)
             )
         except TelegramError as exc:
             log.warning("Strike join notice for %s failed: %s", user.id, exc)
+
+
+def group_label(title: str) -> str:
+    title = title.strip()
+    suffix = "" if title.lower().endswith("group") else " Group"
+    return f"<b>{html.escape(title)}</b>{suffix}"
+
+
+def make_secondary_member_handler(app: Application):
+    async def on_member(chat_id: int, title: str, user, actor, joined: bool) -> None:
+        if user.is_bot:
+            return
+        if user.username:
+            db.remember_user(user.id, user.username)
+        if joined:
+            if db.has_group_join_notice(chat_id, user.id):
+                return
+            text = (
+                f"~ {user_tag(user)} (<code>{user.id}</code>) has been added by "
+                f"{user_tag(actor)} (<code>{actor.id}</code>) in the {group_label(title)} ‼️"
+            )
+            try:
+                sent = await app.bot.send_message(JOIN_LOG_CHANNEL_ID, text, parse_mode=ParseMode.HTML)
+            except TelegramError as exc:
+                log.warning("Join notice for %s in %s failed: %s", user.id, chat_id, exc)
+                return
+            db.save_group_join_notice(chat_id, user.id, JOIN_LOG_CHANNEL_ID, sent.message_id, text)
+            return
+        notice = db.pop_group_join_notice(chat_id, user.id)
+        if not notice:
+            return
+        try:
+            await app.bot.edit_message_text(
+                f"<s>{notice['text']}</s>", chat_id=notice["channel_id"], message_id=notice["msg_id"],
+                parse_mode=ParseMode.HTML,
+            )
+        except TelegramError as exc:
+            log.warning("Strike join notice for %s in %s failed: %s", user.id, chat_id, exc)
+
+    return on_member
 
 
 async def resolve_user_id(username: str) -> Optional[int]:
@@ -687,6 +730,8 @@ async def clonestats_text(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 
 async def post_init(app: Application) -> None:
     await userbot.start()
+    if not await userbot.watch_members(SECONDARY_CHAT_GROUP_ID, make_secondary_member_handler(app)):
+        log.warning("Secondary chat group %s not tracked: userbot not logged in", SECONDARY_CHAT_GROUP_ID)
 
 
 async def post_shutdown(app: Application) -> None:
